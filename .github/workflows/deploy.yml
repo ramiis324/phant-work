@@ -1,0 +1,53 @@
+# phant.work is served from this repo, so the phantom repo keeps no custom
+# domain and its own address, ramiis324.github.io/phantom/, answers directly.
+name: Deploy phant.work
+
+on:
+  push:
+    branches: [main]
+  # A push to the phantom repo sends this event, and the schedule catches
+  # anything that was missed.
+  repository_dispatch:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Read the site from ramiis324/phantom
+        uses: actions/checkout@v4
+        with:
+          repository: ramiis324/phantom
+          ref: main
+          path: site
+          persist-credentials: false
+
+      - name: Drop the git folder
+        run: rm -rf site/.git
+
+      - name: Name the domain
+        run: printf '%s\n' phant.work > site/CNAME
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Publish
+        id: deploy
+        uses: actions/deploy-pages@v4
