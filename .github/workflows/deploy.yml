@@ -32,7 +32,8 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: ramiis324/phantom
-          ref: main
+          # Deploy the adsense-fix branch until it is merged into main.
+          ref: adsense-fix
           path: site
           persist-credentials: false
 
